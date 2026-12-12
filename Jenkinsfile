@@ -1,0 +1,43 @@
+﻿pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Setup & Install Dependencies') {
+            steps {
+                sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                sh '''
+                    . venv/bin/activate
+                    pytest -v
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'rm -rf venv'
+        }
+        success {
+            echo 'Build and Tests Passed Successfully!'
+        }
+        failure {
+            echo 'Build or Tests Failed!'
+        }
+    }
+}
